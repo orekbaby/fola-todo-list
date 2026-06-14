@@ -1,0 +1,374 @@
+{
+  "info": {
+    "name": "Todo REST API",
+    "description": "A Personal Todo REST API built with Express.js and TypeScript",
+    "_postman_id": "todo-api-collection-v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "todoId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get All Todos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"]
+        },
+        "description": "Returns all todos with pagination metadata."
+      },
+      "response": [
+        {
+          "name": "Success",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"a28aaf99-7ae9-426f-920e-e574f3b3690f\",\n      \"title\": \"Go grocery shopping\",\n      \"description\": \"Buy vegetables, fruits, and milk\",\n      \"completed\": false,\n      \"createdAt\": \"2024-01-03T00:00:00.000Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 3\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get All Todos - Filter by Completed",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos?completed=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"],
+          "query": [
+            {
+              "key": "completed",
+              "value": "true",
+              "description": "Filter by completion status (true or false)"
+            }
+          ]
+        },
+        "description": "Returns only completed todos."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Todos - Filter by Incomplete",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos?completed=false",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"],
+          "query": [
+            {
+              "key": "completed",
+              "value": "false",
+              "description": "Filter by completion status (true or false)"
+            }
+          ]
+        },
+        "description": "Returns only incomplete todos."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Todos - Search by Title",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos?search=shopping",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"],
+          "query": [
+            {
+              "key": "search",
+              "value": "shopping",
+              "description": "Search todos by title (case-insensitive)"
+            }
+          ]
+        },
+        "description": "Returns todos whose title contains the search term."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Todos - Sort Ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos?sort=asc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"],
+          "query": [
+            {
+              "key": "sort",
+              "value": "asc",
+              "description": "Sort by createdAt: asc (oldest first) or desc (newest first)"
+            }
+          ]
+        },
+        "description": "Returns todos sorted by creation date, oldest first."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Todos - Sort Descending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos?sort=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"],
+          "query": [
+            {
+              "key": "sort",
+              "value": "desc",
+              "description": "Sort by createdAt: asc (oldest first) or desc (newest first)"
+            }
+          ]
+        },
+        "description": "Returns todos sorted by creation date, newest first."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Todos - Pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos?page=1&limit=2",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Page number (default: 1)"
+            },
+            {
+              "key": "limit",
+              "value": "2",
+              "description": "Number of items per page (default: 10)"
+            }
+          ]
+        },
+        "description": "Returns paginated todos. Response includes pagination metadata."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Todos - Combined Filters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos?completed=false&search=learn&sort=asc&page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"],
+          "query": [
+            {
+              "key": "completed",
+              "value": "false"
+            },
+            {
+              "key": "search",
+              "value": "learn"
+            },
+            {
+              "key": "sort",
+              "value": "asc"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Combines filtering, searching, sorting, and pagination in one request."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Single Todo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos/{{todoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos", "{{todoId}}"]
+        },
+        "description": "Returns a single todo by its ID. Replace {{todoId}} with an actual ID from Get All Todos."
+      },
+      "response": [
+        {
+          "name": "Success",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"a28aaf99-7ae9-426f-920e-e574f3b3690f\",\n    \"title\": \"Go grocery shopping\",\n    \"description\": \"Buy vegetables, fruits, and milk\",\n    \"completed\": false,\n    \"createdAt\": \"2024-01-03T00:00:00.000Z\"\n  }\n}"
+        },
+        {
+          "name": "Not Found",
+          "status": "Not Found",
+          "code": 404,
+          "body": "{\n  \"success\": false,\n  \"message\": \"Todo not found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create Todo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Buy groceries\",\n  \"description\": \"Milk, eggs, and bread\",\n  \"completed\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"]
+        },
+        "description": "Creates a new todo. Title is required and must be at least 3 characters."
+      },
+      "response": [
+        {
+          "name": "Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"b39bbf00-8bf0-537g-031f-f685g4c4701g\",\n    \"title\": \"Buy groceries\",\n    \"description\": \"Milk, eggs, and bread\",\n    \"completed\": false,\n    \"createdAt\": \"2024-06-14T10:00:00.000Z\"\n  }\n}"
+        },
+        {
+          "name": "Validation Error",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"details\": [\n    {\n      \"field\": \"title\",\n      \"message\": \"Title must be at least 3 characters\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create Todo - Missing Title (Validation Error)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"No title provided\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos"]
+        },
+        "description": "Demonstrates validation error when title is missing."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Todo",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"completed\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos/{{todoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos", "{{todoId}}"]
+        },
+        "description": "Partially updates a todo. Only include the fields you want to change."
+      },
+      "response": [
+        {
+          "name": "Success",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"a28aaf99-7ae9-426f-920e-e574f3b3690f\",\n    \"title\": \"Go grocery shopping\",\n    \"description\": \"Buy vegetables, fruits, and milk\",\n    \"completed\": true,\n    \"createdAt\": \"2024-01-03T00:00:00.000Z\"\n  }\n}"
+        },
+        {
+          "name": "Not Found",
+          "status": "Not Found",
+          "code": 404,
+          "body": "{\n  \"success\": false,\n  \"message\": \"Todo not found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Delete Todo",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/todos/{{todoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "todos", "{{todoId}}"]
+        },
+        "description": "Deletes a todo by ID. Returns 204 No Content on success."
+      },
+      "response": [
+        {
+          "name": "No Content",
+          "status": "No Content",
+          "code": 204,
+          "body": ""
+        },
+        {
+          "name": "Not Found",
+          "status": "Not Found",
+          "code": 404,
+          "body": "{\n  \"success\": false,\n  \"message\": \"Todo not found\"\n}"
+        }
+      ]
+    }
+  ]
+}
