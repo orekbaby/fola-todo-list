@@ -1,61 +1,54 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // FILE: src/app.ts
 //
-// WHY THIS FILE EXISTS:
-// This file creates and configures the Express app but does NOT start it.
-// It is separate from index.ts so that tests can import the app
-// without actually starting the server on a port.
+// PHASE 4 UPDATE: Added helmet (security headers), generalLimiter (rate
+// limiting on the whole API), and mounted the new auth router.
 //
-// THE ORDER OF EVERYTHING HERE MATTERS.
-// Express processes middleware and routes in registration order.
-// Body parser must come first. Routes in the middle. 404 and error last.
+// ORDER STILL MATTERS. helmet and rate limiting go as early as possible —
+// before body parsing — so malicious or excessive requests are rejected
+// before we spend any work parsing their body.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
-import todoRouter from './routes/todo.routes.js';
-import { errorHandler } from './middleware/errorHandler.js';
-import { notFound } from './middleware/notFound.js';
-import { swaggerDocument } from './swagger/config.js';
+import todoRouter from './routes/todo.routes';
+import authRouter from './routes/auth.routes';
+import { errorHandler } from './middleware/errorHandler';
+import { notFound } from './middleware/notFound';
+import { swaggerDocument } from './swagger/config';
+import { generalLimiter } from './middleware/rate-limit';
 
 const app = express();
 
-// ── 1. Body parser ────────────────────────────────────────────────────────────
-// Parses incoming JSON request bodies so req.body is available.
-// Without this, req.body is undefined everywhere.
-// Must be registered before any route that reads req.body.
+// ── 1. Security headers — as early as possible ────────────────────────────────
+app.use(helmet());
+
+// ── 2. General rate limiting — applies to the whole API ───────────────────────
+app.use(generalLimiter);
+
+// ── 3. Body parser ─────────────────────────────────────────────────────────────
 app.use(express.json());
 
-// ── 2. CORS ───────────────────────────────────────────────────────────────────
-// Allows the browser to call this API from a different origin.
-// In production you would specify the exact frontend URL instead of allowing all.
+// ── 4. CORS ────────────────────────────────────────────────────────────────────
 app.use(cors());
 
-// ── 3. Swagger documentation ──────────────────────────────────────────────────
-// Mounts the interactive API docs at /docs.
-// Visit http://localhost:3000/docs to see and test all endpoints.
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+// ── 5. Swagger documentation ───────────────────────────────────────────────────
+app.use(
+  '/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, { swaggerOptions: { tryItOutEnabled: true } })
+);
 
-// ── 4. API routes — versioned ─────────────────────────────────────────────────
-// Mounting the router at /api/v1/todos means every route inside todoRouter
-// is automatically prefixed with /api/v1/todos.
-//
-// So router.get('/')    becomes GET  /api/v1/todos
-// And router.get('/:id') becomes GET  /api/v1/todos/:id
-//
-// When we build v2, we just add: app.use('/api/v2/todos', v2Router)
-// The v1 routes keep working — old clients never break.
+// ── 6. API routes — versioned ──────────────────────────────────────────────────
+app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/todos', todoRouter);
 
-// ── 5. 404 handler ────────────────────────────────────────────────────────────
-// Any request that reaches here did not match any route above.
-// We send a clean JSON 404 instead of Express's default HTML response.
+// ── 7. 404 handler ──────────────────────────────────────────────────────────────
 app.use(notFound);
 
-// ── 6. Error handler — ALWAYS last ───────────────────────────────────────────
-// Catches any error passed via next(err) from anywhere in the app.
-// Four parameters tells Express this is an error handler.
+// ── 8. Error handler — ALWAYS last ─────────────────────────────────────────────
 app.use(errorHandler);
 
 export default app;

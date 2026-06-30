@@ -29,6 +29,14 @@ export interface FileResult {
   error?: string;          // only set when status === "error"
 }
 
+// export interface Todo {
+//   id: string;
+//   title: string;
+//   description?: string;
+//   completed: boolean;
+//   createdAt: Date;
+// }
+
 // ─── Final output written to output/summary.json ─────────────────────────────
 
 export interface Summary {
@@ -47,3 +55,29 @@ export interface Summary {
   fileResults: FileResult[];
   tasks: Task[];                 // all valid tasks combined, in file-read order
 }
+
+
+// lib/types.ts
+
+export interface Todo {
+  id: string;
+  userId: string;
+  title: string;
+  description?: string;
+  completed: boolean;
+  createdAt: string;
+}
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+export interface AuthResponse {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+}
+
